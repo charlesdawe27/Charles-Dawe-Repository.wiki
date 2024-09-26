@@ -102,6 +102,16 @@ mkdir solenopsis_genome_index
 cd solenopsis_genome_index
 ```
 The next step is to symbolically link the reference genome file into this new directory. I used the following command to do this: 
-```..
+```
 ln -s ../../../../../raw_data/genome/solenopsis_invicta_genome.fa.gz* .
 ```
+The next step is to symbolically link all of the trimmed fast q files into the 3_bwa directory. 
+```
+cd ..
+ln -s ../2_skewer/SRR*-trimmed.fastq . 
+Now that we have the appropriate files needed for the bwa command, we need to load the bwa program and the samtools program so that we can map the reads to the reference genome. The command looks like this: 
+```
+module load bwa
+module load samtools@1.9%gcc@8.4.1
+```
+Now that we have the modules loaded, we can run the for loop command to run all of the data files at once. To do this, I need to run the following command.  
