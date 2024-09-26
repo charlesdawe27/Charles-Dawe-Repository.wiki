@@ -75,5 +75,33 @@ The BASE portion of the command is used to name the output files correctly using
 -Q is the mean quality scores
 -x is the adapter sequence
 -o is the output file name.
-Now that I have my trimmed fastq files, I can take a look at the quality change after trimming. To do this, I need to run fastqc again to get the fastqc files that can be used to check quality. 
-
+Now that I have my trimmed fastq files, I can take a look at the quality change after trimming. To do this, I need to run fastqc again to get the fastqc files that can be used to check quality. The fastqc program should already be loaded from the previous run. I will use the exact same command but I now need to specify the loop to use the trimmed files instead of the original files. This is the command that will do that:
+```
+for file in SRR*trimmed.f*
+do
+fastqc "$file"
+done
+```
+Now that I have my fastqc.html files in my directory. I can run the exact same scp command as before but I need to specify the 2_skewer directory instead. Again, I must be on my local computer for this to work. The command looks like this: 
+```
+scp "cdawe@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/cdawe/2_skewer/*html" .
+```
+Now I can open my files and take a peak at my trimmed datasets to see how much the quality changed. I need to report the # of reads again in my test answer sheet after opening. The command looks like this: 
+```
+open SRR*trimmed*html
+```
+Now that I have submitted my # of reads and verified that the datasets were indeed trimmed, I can move on to the next step, which is using the BWA program. (Burrows-Wheeler-Alignment) This is a program that will map reads to a reference genome. The first step is to move into a new directory. From my 2_skewer directory, I used the following command:
+```
+cd ..
+mkdir 3_bwa
+cd 3_bwa
+```
+Now I need to get the reference genome and my trimmed fastq files into my new directory. I also should make a new directory for my solenopsis genome. This command looks like this: 
+```
+mkdir solenopsis_genome_index
+cd solenopsis_genome_index
+```
+The next step is to symbolically link the reference genome file into this new directory. I used the following command to do this: 
+```..
+ln -s ../../../../../raw_data/genome/solenopsis_invicta_genome.fa.gz* .
+```
