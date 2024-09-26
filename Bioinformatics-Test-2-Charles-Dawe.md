@@ -68,13 +68,7 @@ do
     "$file" -o "$BASE"
 done
 ```
-I slightly changed the command from the lab, but it works the exact same way. I added quotation marks and changed the f to file to it would be consistent over all of my for loops. I got the same output as when we did this in class. I am going to break down the for loop command here: 
-The BASE portion of the command is used to name the output files correctly using a for loop
--t is number of threads
--l is minimum length of sequence
--Q is the mean quality scores
--x is the adapter sequence
--o is the output file name.
+I slightly changed the command from the lab, but it works the exact same way. I added quotation marks and changed the f to file to it would be consistent over all of my for loops. I got the same output as when we did this in class. 
 Now that I have my trimmed fastq files, I can take a look at the quality change after trimming. To do this, I need to run fastqc again to get the fastqc files that can be used to check quality. The fastqc program should already be loaded from the previous run. I will use the exact same command but I now need to specify the loop to use the trimmed files instead of the original files. This is the command that will do that:
 ```
 for file in SRR*trimmed.f*
@@ -109,9 +103,54 @@ The next step is to symbolically link all of the trimmed fast q files into the 3
 ```
 cd ..
 ln -s ../2_skewer/SRR*-trimmed.fastq . 
+```
 Now that we have the appropriate files needed for the bwa command, we need to load the bwa program and the samtools program so that we can map the reads to the reference genome. The command looks like this: 
 ```
-module load bwa
-module load samtools@1.9%gcc@8.4.1
+spack load bwa
+spack load samtools@1.15.1%gcc@8.4.1
 ```
-Now that we have the modules loaded, we can run the for loop command to run all of the data files at once. To do this, I need to run the following command.  
+Now that we have the modules loaded, we can run the for loop command to run all of the data files at once. To do this, I need to run the following command: 
+```
+for file in *fastq
+do
+
+basename=$(echo "$file" | sed 's/-trimmed.fastq//')
+
+echo $basename
+
+bwa mem -t 3 \
+solenopsis_genome_index/solenopsis_invicta_genome.fa.gz \
+$file \
+| samtools sort -@ 10 -m 4G \
+-o $basename.sorted.bam
+
+done
+```
+Now that I have run bwa on all of files using the following for loop script, I can take a peak inside the files to find the primary and supplementary # of reads mapped. To do this, I need to use the command flagstat to give me the read map data about my datasets. I used the following command: 
+```
+for file in *bam 
+do samtools flagstat $file > $file.stats 
+done
+```
+This allows me to get the stats for each dataset so I can see the primary and supplementary # of reads mapped. I need to put this into my answer sheet and then I need to add read group information for my downstream analysis. This is accomplished with the program GATK. I need to make a for loop that can run all the datasets at once. I used the following command:
+```
+for file in SRR*_1.sorted.bam
+do
+
+basename=$(echo "$file" | sed 's/_1.sorted.bam$//')
+
+
+/pickett_shared/software/gatk-4.2.6.1/gatk \
+        AddOrReplaceReadGroups \
+        --INPUT "$file" \
+        --OUTPUT "${basename}_sorted.RG.bam" \
+        --RGSM "$basename" \
+        --RGLB "$basename" \
+        --RGPL ILLUMINA \
+        --RGPU "$basename"
+
+done
+```
+This worked and gave me all the RG.bam files needed for the following programs I will need to run. 
+
+
