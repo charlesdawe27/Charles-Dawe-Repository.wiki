@@ -1,0 +1,79 @@
+Charles Dawe Test 2: 
+ 
+The first step is to set up my directory in the /pickett_sphinx/teaching/EPP622_2024/test2/analysis/ directory. First I logged into sphinx, then I did the following command to get into the directory so I can make my cdawe directory: 
+```bash
+cd ../../../pickett_sphinx/teaching/EPP622_2024/test2/analysis/
+```
+Then I made my directory and cd into it. 
+```bash
+mkdir cdawe
+cd cdawe
+```
+Now that I am in my directory, It is time to make a new directory and cd into it where I will run my fastqc commands. This command looks like this: 
+```
+mkdir 1_fastqc
+cd 1_fastqc
+```
+I am making this directory and using fastqc so that I can evaluate the quality of my data before I begin trimming, read mapping, adding read groups and variant calling using various other programs. 
+Now that I am in my 1_fastqc directory, I need to get ready to start running the program. The first step is getting the files into my 1_fastqc directory so that I can run the program on them. I will be using symbolic links to get them into the directory. The command looks like this:
+```
+for file in ../../../raw_data/SRR*
+do
+ln -s "$file" .
+done
+```
+This successfully got the symbolic links of the SRR files into my 1_fastqc directory. The next step is loading fastqc so that I can run the program on our files in the 1_fastqc directory: The command looks like this: 
+```
+spack load fastqc
+```
+Now that I have fastqc loaded, I can run the program on all of the files using a for loop. The command looks like this:
+```
+for file in SRR*
+do
+fastqc "$file"
+done
+```
+It is important that when these for loop commands are run, I am in my 1_fastqc directory. 
+This successfully got me the SRR html file that I will use to look at our data more closely. But, to look at the file, I need to copy the html files to my own device so that I can inspect them. Before I run the command, I need to make sure that I am in a new terminal, which is located on my computer instead of in Sphinx. Once I am in my computers's terminal I can run the command. This command looks like this: 
+```
+scp "cdawe@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/cdawe/1_fastqc/*html" .
+```
+I had to make sure I used quotes, because it was giving an error for no matches found. This downloaded all 4 of the files onto my personal computer so that I can open them. Still on my local computer, I need to open each file and report the # of reads for each on my test answer sheet. The command to to this is:
+```
+open SRR*1*
+```
+Now that I have reported my # of reads for each of my non-trimmed datasets, I can go to the next step, which is using the program skewer which functions to trim the adapter sequences and low quality bases to improve the quality of my data. From my 1_fastqc directory, I now need to create a new directory which is where I will run my skewer program on my datasets. To do this I will run the following command: 
+```
+cd ..
+mkdir 2_skewer
+cd 2_skewer
+```
+Now that I am in my 2_skewer directory, I need to get the files into this directory so that I can run the skewer command. I will use a symbolic link command again and it will be exactly the same as the one I just used in the 1_fastqc directory. The command looks like this: 
+```
+for file in ../../../raw_data/SRR*
+do
+ln -s "$file" .
+done
+```
+Now that I have symbolically linked my files into the 2_skewer directory, I can run my command on all 4. I will not have to load the skewer program like I did with fastqc because it is installed locally on sphinx already. The command looks like this: 
+```
+for file in SRR*
+do
+    BASE=$(basename "$file" | sed 's/.fastq//g')
+    echo "$BASE"
+
+    /sphinx_local/software/skewer/skewer \
+    -t 2 -l 95 -Q 30 \
+    -x AGATCGGAAGAGCGGTTCAGCAGGAATGCCGAGACCGATCTCGTATGCCGTCTTCTGCTTG \
+    "$file" -o "$BASE"
+done
+```
+I slightly changed the command from the lab, but it works the exact same way. I added quotation marks and changed the f to file to it would be consistent over all of my for loops. I got the same output as when we did this in class. I am going to break down the for loop command here: 
+The BASE portion of the command is used to name the output files correctly using a for loop
+-t is number of threads
+-l is minimum length of sequence
+-Q is the mean quality scores
+-x is the adapter sequence
+-o is the output file name.
+Now that I have my trimmed fastq files, I can take a look at the quality change after trimming. To do this, I need to run fastqc again to get the fastqc files that can be used to check quality. 
+
