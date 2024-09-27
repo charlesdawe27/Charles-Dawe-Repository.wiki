@@ -231,5 +231,25 @@ Next I need to find an indel in the same file and evaluate it using IVF as well.
 grep -v '^##' SRR6922141_sorted.RG.bam_NC_052664.1.vcf | head -n 30
 ```
 I then scrolled down until I found an indel which was at position 836146 bp. I then did the same thing I did with the SNP to evaluate whether the alignment supported the variant. I typed in the file name and location into the search bar and posted the IGV screenshot of the indel's location. Then I answered the question about whether the alignments supported the variant. 
-I am not completed with the normal part of the test. I can now move on to the extra credit part. 
+I am not completed with the normal part of the test. I can now move on to the extra credit part. The first step that I need to do for extra credit question 2 is to make a new directory for the GVCF programs. I used the following command: 
+```
+cd ..
+mkdir 5_gatk_combine
+```
+Now we need to make a GVCF file for each of the datasets. I should do this in the 4_gatk directory similar to how we did this in class so the for loop will be easier to create. I will need to use a for loop for this command. I used the following command:
+```
+for file in SRR*_sorted.RG.bam
+do
 
+basename=$(echo "$file" | sed 's/_1.sorted.RG.bam$//')
+
+  /pickett_shared/software/gatk-4.2.6.1/gatk \
+        --java-options "-Xmx4G" \
+        HaplotypeCaller \
+        -R solenopsis_invicta_genome.fa.gz \
+        -I "$file" \
+        -O "${basename}.g.vcf" \
+        -ERC GVCF
+done
+```
+That command created the GVCF files for each and their accompanying index files. The files are located inside the 4_gatk directory. 
