@@ -176,3 +176,31 @@ ln -s $(readlink -e ../../../../raw_data/genome/solenopsis_invicta_genome.fa.gz.
 ln -s $(readlink -e ../../../../raw_data/genome/solenopsis_invicta_genome.fa.gz.fai) ./
 ln -s $(readlink -e ../../../../raw_data/genome/solenopsis_invicta_genome.dict) ./
 ```
+Now that I have all the files I need to run the program, I will use a for loop to get all of the files done at once. I used the following command:
+```
+for file in SRR*_sorted.RG.bam
+do
+
+basename=$(echo "$file" | sed 's/_1.sorted.RG.bam$//')
+
+  /pickett_shared/software/gatk-4.2.6.1/gatk \
+        --java-options "-Xmx4G" \
+        HaplotypeCaller \
+        -R solenopsis_invicta_genome.fa.gz \
+        -I "$file" \
+        -O "${basename}_NC_052664.1.vcf" \
+        -bamout "${basename}_sorted_NC_052664.1.RG.realigned.bam" \
+        -L NC_052664.1
+done
+```
+This successfully called variants on all 4 of my samples for a single chromosome. Now, for the answer sheet, I need to find the number of snps and indels for each dataset. This can be accomplished by using the program bfctools. First I must load the bfctools program using the following command:
+```
+spack load bcftools
+```
+Then I need to use bcftools to give me the number of SNPs and Indels. I will make a for loop that will make stats files for each of the datasets. The command looks like this:
+```
+for file in  SRR*NC*vcf
+do
+bcftools stats "$file" > "$file".stats.txt
+done
+```
