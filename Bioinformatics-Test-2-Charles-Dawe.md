@@ -211,3 +211,21 @@ less SRR6922185_sorted.RG.bam_NC_052664.1.vcf.stats.txt
 less SRR6922187_sorted.RG.bam_NC_052664.1.vcf.stats.txt
 less SRR6922236_sorted.RG.bam_NC_052664.1.vcf.stats.txt
 ```
+Next, I need to add a SNP example to my answer sheet. To do this, I can peak inside one of my vcf files to get one of the lines and use that line in IGV so I can see if the alignments in IGV support the variant. I used the following command: 
+```
+grep -v '^##' SRR6922141_sorted.RG.bam_NC_052664.1.vcf | head -n 3
+```
+Now that I have pasted my file and line that I want to examine into my answer sheet, I can look at it through IGV. The first step in using IGV is copying the files needed to my computer so that I can upload them into the IGV system. Again, I must be on my personal computer when running these commands. I used the following commands:
+```
+scp cdawe@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa .
+scp cdawe@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.fai .
+scp cdawe@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/cdawe/3_bwa/SRR6922141_sorted.RG.bam .
+scp cdawe@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/cdawe/3_bwa/SRR6922141_sorted.RG.bam.bai .
+scp cdawe@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/cdawe/4_gatk/SRR6922141_sorted.RG.bam_sorted_NC_052664.1.RG.realigned.bai .
+scp cdawe@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/cdawe/4_gatk/SRR6922141_sorted.RG.bam_sorted_NC_052664.1.RG.realigned.bam .
+scp cdawe@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/cdawe/4_gatk/SRR6922141_sorted.RG.bam_NC_052664.1.vcf .
+```
+Now that I have all of my files needed for IGV on my personal computer, I can begin to upload them into IGV. First I clicked the genome bar and uploaded the two genome files, then I clicked the tracks bar and uploaded the other 5 files needed. Next, I typed in NC_052664.1:16,764-16,804 into the search bar so I could go to the specific location where the SNP is. Then I uploaded the picture to the answer sheet, and answered the question about whether the alignments supported the variant based on the information in the IVF screenshot. 
+Next I need to find an indel in the same file and evaluate it using IVF as well. I will use a similar command to find a line that is an indel and evaluate that one. This is the command I used:
+```
+
