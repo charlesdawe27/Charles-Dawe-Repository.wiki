@@ -225,7 +225,11 @@ scp cdawe@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/
 scp cdawe@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/cdawe/4_gatk/SRR6922141_sorted.RG.bam_sorted_NC_052664.1.RG.realigned.bam .
 scp cdawe@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/cdawe/4_gatk/SRR6922141_sorted.RG.bam_NC_052664.1.vcf .
 ```
-Now that I have all of my files needed for IGV on my personal computer, I can begin to upload them into IGV. First I clicked the genome bar and uploaded the two genome files, then I clicked the tracks bar and uploaded the other 5 files needed. Next, I typed in NC_052664.1:16,764-16,804 into the search bar so I could go to the specific location where the SNP is. Then I uploaded the picture to the answer sheet, and answered the question about whether the alignments supported the variant based on the information in the IVF screenshot. 
+Now that I have all of my files needed for IGV on my personal computer, I can begin to upload them into IGV. First I clicked the genome bar and uploaded the two genome files, then I clicked the tracks bar and uploaded the other 5 files needed. Next, I typed in NC_052664.1:16784 into the search bar so I could go to the specific location where the SNP is. Then I uploaded the picture to the answer sheet, and answered the question about whether the alignments supported the variant based on the information in the IVF screenshot. 
 Next I need to find an indel in the same file and evaluate it using IVF as well. I will use a similar command to find a line that is an indel and evaluate that one. This is the command I used:
 ```
+grep -v '^##' SRR6922141_sorted.RG.bam_NC_052664.1.vcf | head -n 30
+```
+I then scrolled down until I found an indel which was at position 836146 bp. I then did the same thing I did with the SNP to evaluate whether the alignment supported the variant. I typed in the file name and location into the search bar and posted the IGV screenshot of the indel's location. Then I answered the question about whether the alignments supported the variant. 
+I am not completed with the normal part of the test. I can now move on to the extra credit part. 
 
