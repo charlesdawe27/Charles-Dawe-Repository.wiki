@@ -204,3 +204,10 @@ do
 bcftools stats "$file" > "$file".stats.txt
 done
 ```
+Now I can peak into my stats files to get number of snps and indels and report it on my answer sheet. I used the following commands:
+```
+less SRR6922141_sorted.RG.bam_NC_052664.1.vcf.stats.txt
+less SRR6922185_sorted.RG.bam_NC_052664.1.vcf.stats.txt
+less SRR6922187_sorted.RG.bam_NC_052664.1.vcf.stats.txt
+less SRR6922236_sorted.RG.bam_NC_052664.1.vcf.stats.txt
+```
