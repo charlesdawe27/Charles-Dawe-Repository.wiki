@@ -151,6 +151,28 @@ basename=$(echo "$file" | sed 's/_1.sorted.bam$//')
 
 done
 ```
-This worked and gave me all the RG.bam files needed for the following programs I will need to run. 
-
-
+This worked and gave me all the RG.bam files needed for the following programs I will need to run. Now I need to make the index files which will also be needed by the following programs. I will create a for loop for this as well with a similar structure. I had to re login because it is the following day so I need to reload samtools. I used this command:
+```
+spack load samtools@1.15.1%gcc@8.4.1
+```
+```
+for file in  SRR*_sorted.RG.bam
+do
+samtools index "$file"
+done
+```
+I now have all the files I need to continue on.
+Now it is time to move on to the next step which is using Haplotype caller. The first step is to make a new directory. I used the following commands:
+```
+cd ..
+mkdir 4_gatk
+cd 4_gatk
+```
+Now I need to symbolically link the files needed for this step into my new directory. These files are the RG files, index files, and reference genome files. I used the following commands: 
+``` 
+ln -s $(readlink -e ../3_bwa/*ed.RG*) ./
+ln -s $(readlink -e ../../../../raw_data/genome/solenopsis_invicta_genome.fa.gz) ./
+ln -s $(readlink -e ../../../../raw_data/genome/solenopsis_invicta_genome.fa.gz.gzi) ./
+ln -s $(readlink -e ../../../../raw_data/genome/solenopsis_invicta_genome.fa.gz.fai) ./
+ln -s $(readlink -e ../../../../raw_data/genome/solenopsis_invicta_genome.dict) ./
+```
