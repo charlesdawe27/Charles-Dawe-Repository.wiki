@@ -238,10 +238,11 @@ mkdir 5_gatk_combine
 ```
 Now we need to make a GVCF file for each of the datasets. I should do this in the 4_gatk directory similar to how we did this in class so the for loop will be easier to create. I will need to use a for loop for this command. I used the following command:
 ```
+cd ../4_gatk
 for file in SRR*_sorted.RG.bam
 do
 
-basename=$(echo "$file" | sed 's/_1.sorted.RG.bam$//')
+basename=$(echo "$file" | sed 's/_sorted.RG.bam$//')
 
   /pickett_shared/software/gatk-4.2.6.1/gatk \
         --java-options "-Xmx4G" \
@@ -252,4 +253,5 @@ basename=$(echo "$file" | sed 's/_1.sorted.RG.bam$//')
         -ERC GVCF
 done
 ```
-That command created the GVCF files for each and their accompanying index files. The files are located inside the 4_gatk directory. 
+That command created the GVCF files for each and their accompanying index files. The files are located inside the 4_gatk directory. The next step that I need to do is combine all of the GVCF files together into one file so that I can call variants on all on the entire group of datasets. To do this, I must create symbolic links to the reference genome files as well as all of the GVCF files from class and the ones that I just created. I used the following commands:
+```
