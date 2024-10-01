@@ -255,3 +255,5 @@ done
 ```
 That command created the GVCF files for each and their accompanying index files. The files are located inside the 4_gatk directory. The next step that I need to do is combine all of the GVCF files together into one file so that I can call variants on all on the entire group of datasets. To do this, I must create symbolic links to the reference genome files as well as all of the GVCF files from class and the ones that I just created. I used the following commands:
 ```
+
+ln -s /pickett_sphinx/teaching/EPP622_2024/analyses/GVCFs/*.g.vcf .
