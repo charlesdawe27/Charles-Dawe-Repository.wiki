@@ -255,5 +255,63 @@ done
 ```
 That command created the GVCF files for each and their accompanying index files. The files are located inside the 4_gatk directory. The next step that I need to do is combine all of the GVCF files together into one file so that I can call variants on all on the entire group of datasets. To do this, I must create symbolic links to the reference genome files as well as all of the GVCF files from class and the ones that I just created. I used the following commands:
 ```
-
+cd ../5_gatk_combine
 ln -s /pickett_sphinx/teaching/EPP622_2024/analyses/GVCFs/*.g.vcf .
+ln -s $(readlink -e ../4_gatk/solenopsis_invicta_genome.*) .
+ln -s $(readlink -e ../4_gatk/*.g.vcf) .
+```
+Now that I have all of my symbolic links ready, I can begin to run the command which will combine all of the GVCF files into one. I used the following commands:
+```
+ls *.g.vcf > sample.list
+/pickett_shared/software/gatk-4.2.6.1/gatk \
+	CombineGVCFs \
+	-R solenopsis_invicta_genome.fa.gz \
+	--variant sample.list \
+	-O solenopsis_combined.g.vcf
+```
+Now that I have my combined GVCF file, I can can calculate the genotypes from the combined GVCF file using GenotypeGVCFs. I used the following command:
+```
+/pickett_shared/software/gatk-4.2.6.1/gatk \
+	GenotypeGVCFs \
+	-R solenopsis_invicta_genome.fa.gz  \
+	-V solenopsis_combined.g.vcf \
+	-O solenopsis_combined.vcf
+```
+I should now make a stats file so I can see the number of SNPs in the combined files. I used the following command:
+```
+spack load bcftools
+bcftools stats solenopsis_combined.vcf > solenopsis_combined.vcf.stats.txt
+less solenopsis_combined.vcf.stats.txt
+```
+Now I need to filter my combined vcf file to know which sites are likely to be real. I first made a new directory and then used the following command:
+```
+cd ..
+mkdir 6_filter
+cd 6_filter
+```
+Now I need to make symbolic links to the reference genome and to be combined vcf file. I used the following commands: 
+```
+ln -s $(readlink -e ../5_gatk_combine/solenopsis_invicta_genome*) .
+ln -s $(readlink -e ../5_gatk_combine/solenopsis_combined.vcf*) .
+```
+I can now filter my combined vcfs with the following command:
+```
+/pickett_shared/software/gatk-4.2.6.1/gatk \
+	VariantFiltration \
+	-R solenopsis_invicta_genome.fa.gz  \
+	-V solenopsis_combined.vcf \
+	-O solenopsis_combined.GATKfilters.vcf \
+	--filter-name "QD_filter" --filter-expression "QD < 2.0" \
+	--filter-name "FS_filter" --filter-expression "FS > 60.0" \
+	--filter-name "MQ_filter" --filter-expression "MQ < 40.0" \
+	--filter-name "SOR_filter" --filter-expression "SOR > 4.0" \
+	--filter-name "MQRankSum" --filter-expression "MQRankSum < -12.5" \
+	--filter-name "ReadPosRankSum" --filter-expression "ReadPosRankSum < -8.0"
+```
+That is the last step. Now I can look at how many passing SNPs and Indels that I have. I used the following command to do this:
+```
+spack load bcftools
+bcftools stats -f "PASS,." solenopsis_combined.GATKfilters.vcf > solenopsis_combined.GATKfilters.vcf.stats.txt
+less solenopsis_combined.GATKfilters.vcf.stats.txt
+```
+After reporting the number of passing SNPs and Indels and checking to see that the number was lower than before due to filtering, I am now finished with the test. 
