@@ -1,11 +1,11 @@
 Charles Dawe Test 2: 
  
 The first step is to set up my directory in the /pickett_sphinx/teaching/EPP622_2024/test2/analysis/ directory. First I logged into sphinx, then I did the following command to get into the directory so I can make my cdawe directory: 
-```bash
+```
 cd ../../../pickett_sphinx/teaching/EPP622_2024/test2/analysis/
 ```
 Then I made my directory and cd into it. 
-```bash
+```
 mkdir cdawe
 cd cdawe
 ```
