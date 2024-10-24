@@ -45,9 +45,11 @@ flye --nano-raw microcitrus_australasica_nanopore.4.fastq \
 An interesting note about this script is not using the command:
 ```
 eval "$(conda shell.bash hook)"
-conda activate hifiasm
+conda activate flye
 ```
 I use anaconda instead of miniforge and with my other scripts I use for my research I never need to use this command, and this is the same in this case. This is not needed if I am using anaconda and use conda and conda environments in the /nfs/home/cdawe/anaconda3 directory instead of /nfs/home/cdawe/miniforge3. I think this is why I switched to anaconda awhile ago. 
+
+Now I can submit my script using the following command:
 ```
 sbatch flye.sh
 ```
