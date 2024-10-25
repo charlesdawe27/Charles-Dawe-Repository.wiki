@@ -19,8 +19,12 @@ Now I can write this in my answer sheet so I can compare when I get my sniffles 
 ```
 cd -
 ```
-For this question I need to redo the SV calling from the dogwood labs but use Sniffles this time, instead of CuteSV and record the differences. The first step is to make a new directory where I will work with Sniffles.
+For this question I need to redo the SV calling from the dogwood labs but use Sniffles this time, instead of CuteSV and record the differences. The first step is to make a new directory where I will redo the fastqc.
 ```
-mkdir 3_sniffles
-cd 3_sniffles
+mkdir 3_fastqc
+cd 3_fastqc
+```
+This part of the question will be exactly the same as the lab we did in class. I will start by activating my fastqc environment using the following command:
+```
+conda activate fastqc
 ```
