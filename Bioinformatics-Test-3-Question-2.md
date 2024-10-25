@@ -48,6 +48,52 @@ nano fastqc.sh
 #SBATCH -q short
 #SBATCH -t 00:30:00
 #SBATCH --array=1-3
-
+#SBATCH --mail-type=START,END,FAIL
+#SBATCH --mail-user=cdawe@vols.utk.edu
+#SBATCH -o "stdout.%j.%N"     # standard output
+#SBATCH -e "stderr.%j.%N"     # optional, prints our standard error
 infile=$(sed -n -e "${SLURM_ARRAY_TASK_ID} p" files.txt)
 fastqc -t 3 $infile
+```
+Note: I do not need to use the command:
+eval "$(conda shell.bash hook)"
+conda activate fastqc
+when I am using conda. 
+Moving to my personal computer:
+```
+scp cdawe@dtn1.isaac.utk.edu:/lustre/isaac/proj/UTK0318/test3/analysis/cdawe/3_fastqc/\*html
+```
+```
+open *html
+```
+Now moving on to minimap:
+```
+cd ..
+mkdir 4_minimap2
+cd 4_minimap2
+```
+```
+ln -s /lustre/isaac/proj/UTK0318/dogwood_genome/raw_data/AppSpring_1.0.0_Hap1.Chr11* .
+ln -s /lustre/isaac/proj/UTK0318/dogwood_genome/raw_data/CherBrave_Run1_m64310e_211208_183918.fastq.gz
+```
+```
+conda activate minimap2
+```
+Run read mapping:
+```
+nano minimap.sh
+```
+#!/bin/bash
+#SBATCH -J minimap
+#SBATCH -N 1
+#SBATCH -c 48
+#SBATCH -A ISAAC-UTK0318
+#SBATCH -p short
+#SBATCH -q short
+#SBATCH -t 3:00:00
+#SBATCH --mail-type=START,END,FAIL
+#SBATCH --mail-user=cdawe@vols.utk.edu
+#SBATCH -o "stdout.%j.%N"     # standard output
+#SBATCH -e "stderr.%j.%N"     # optional, prints our standard error
+minimap2 -ax map-hifi -t 47 AppSpring_1.0.0_Hap1.Chr11.mmi CherBrave_Run1_m64310e_211208_183918.fastq.gz > CherBrave_Run1.sam
+```
