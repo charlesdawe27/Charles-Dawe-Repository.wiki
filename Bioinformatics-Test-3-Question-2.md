@@ -1,0 +1,1 @@
+For this question I need to redo the SV calling from the dogwood labs but use Sniffles this time, instead of CuteSV. The first step is to make a new directory where I will work with Sniffles. 
