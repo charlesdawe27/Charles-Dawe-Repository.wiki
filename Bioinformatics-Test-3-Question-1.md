@@ -130,11 +130,11 @@ nano compleasm.sh
 #SBATCH --mail-user=cdawe@vols.utk.edu
 #SBATCH -o "stdout.%j.%N"     # standard output
 #SBATCH -e "stderr.%j.%N"     # optional, prints our standard error
-compleasm download plants
+compleasm download embryophyta
 compleasm \
                 run \
                 -a assembly.fasta \
                 -o assembly.compleasm \
                 -t 10 \
-                -l plants
+                -l embryophyta
 ```
