@@ -47,7 +47,7 @@ An interesting note about this script is not using the command:
 eval "$(conda shell.bash hook)"
 conda activate flye
 ```
-I use anaconda instead of miniforge and with my other scripts I use for my research I never need to use this command, and this is the same in this case. This is not needed if I am using anaconda and use conda and conda environments in the /nfs/home/cdawe/anaconda3 directory instead of /nfs/home/cdawe/miniforge3. I think this is why I switched to anaconda awhile ago. 
+For me this is not needed. I have never had to use this in my scripts that I do for my research and I do not know exactly why. I just make sure that I am in the conda environment needed for the command in the script and I get no errors.
 
 Now I can submit my script using the following command:
 ```
@@ -61,10 +61,79 @@ Now I will fill in the first part of my results on my answer sheet.
 Now that I have my results back, I can use BBmap to get the stats of my assembly so I can fill out the answer sheet with the statistics of my assembly. I first need to activate my BBmap environment that I used for class. To do this I must deactivate anaconda, switch to miniforge and reactivate bbmap. I used the following commands:
 ```
 conda deactivate
-/nfs/home/cdawe/miniforge3/bin/activate
+source /nfs/home/cdawe/miniforge3/bin/activate
 conda activate bbmap
 ```
 Now I can run BBmap on my assembly.fasta file. I used the following command:
 ```
 stats.sh in=assembly.fasta > assembly.fasta.stats
-``
+```
+From looking at my stats file, I noticed that this is likely a much worse read set than what we used in class. For example, the N/L50 and N/L90 stats are in the KB, when they should be in the MB comparatively if the reads were high quality. Also, the main genome contig sequence was only 35 MB, when it should be over 300 MB comparatively. This caused me to want to do a fastqc script on the reads to see if I made a mistake or that these reads were truly this poor. I used the following commands to run fastqc on the raw data reads:
+```
+conda activate fastqc
+```
+```
+nano fastqc.sh
+```
+```
+#!/bin/bash
+#SBATCH -J fastqc
+#SBATCH -N 1
+#SBATCH -c 48
+#SBATCH -A ISAAC-UTK0318
+#SBATCH -p short
+#SBATCH -q short
+#SBATCH -t 3:00:00
+#SBATCH --mail-type=START,END,FAIL
+#SBATCH --mail-user=cdawe@vols.utk.edu
+#SBATCH -o "stdout.%j.%N"     # standard output
+#SBATCH -e "stderr.%j.%N"     # optional, prints our standard error
+fastqc -t 48 microcitrus_australasica_nanopore.4.fastq 
+```
+Now from my local computer, I securely copied the html file so I could visualize the fastqc. 
+```
+scp cdawe@dtn1.isaac.utk.edu:/lustre/isaac/proj/UTK0318/test3/analysis/cdawe/1_flye/microcitrus_australasica_nanopore.4_fastqc.html .
+```
+open microcitrus_australasica_nanopore.4_fastqc.html
+```
+This showed me that the reads are poor, and this explains why I have poor statistics for the flye results.
+Now that I have checked that my results are correct, I can fill in the next part of the answer sheet with my stats that I got.
+Now I can move on to the next step which is using compleasm which will improvemy genome assembly. I will start by switching to my compleasm conda environment:
+```
+conda activate compleasm
+```
+Now I will make a new directory for my compleasm work:
+```
+cd ..
+mkdir 2_compleasm
+cd 2_compleasm
+```
+I will now symbollically link my flye fasta file that I created in the last step.
+```
+ln -s ../1_flye/assembly.fasta
+```
+Now we can make a script and run compleasm. I used the following commands:
+```
+nano compleasm.sh
+```
+```
+#!/bin/bash
+#SBATCH -J compleasm
+#SBATCH -N 1
+#SBATCH -c 10
+#SBATCH -A ISAAC-UTK0318
+#SBATCH -p short
+#SBATCH -q short
+#SBATCH -t 3:00:00
+#SBATCH --mail-type=START,END,FAIL
+#SBATCH --mail-user=cdawe@vols.utk.edu
+#SBATCH -o "stdout.%j.%N"     # standard output
+#SBATCH -e "stderr.%j.%N"     # optional, prints our standard error
+compleasm download plants
+compleasm \
+                run \
+                -a assembly.fasta \
+                -o assembly.compleasm \
+                -t 10 \
+                -l plants
+```
