@@ -24,7 +24,30 @@ For this question I need to redo the SV calling from the dogwood labs but use Sn
 mkdir 3_fastqc
 cd 3_fastqc
 ```
-This part of the question will be exactly the same as the lab we did in class. I will start by activating my fastqc environment using the following command:
+This part of the question will be exactly the same as the lab we did in class. I will start by activating my fastqc environment using the following command: 
+From now on, I will only put the commands I used because it will be the exact same as the lab. 
 ```
 conda activate fastqc
 ```
+```
+ln -s /lustre/isaac/proj/UTK0318/dogwood_genome/raw_data/CherBrave_Run* .
+```
+```
+ls *fastq.gz > files.txt
+```
+```
+nano fastqc.sh
+```
+```
+#!/bin/bash
+#SBATCH -J fastqc
+#SBATCH -N 1
+#SBATCH -c 3
+#SBATCH -A ISAAC-UTK0318
+#SBATCH -p short
+#SBATCH -q short
+#SBATCH -t 00:30:00
+#SBATCH --array=1-3
+
+infile=$(sed -n -e "${SLURM_ARRAY_TASK_ID} p" files.txt)
+fastqc -t 3 $infile
