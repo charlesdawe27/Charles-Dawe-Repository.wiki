@@ -94,6 +94,7 @@ Now from my local computer, I securely copied the html file so I could visualize
 ```
 scp cdawe@dtn1.isaac.utk.edu:/lustre/isaac/proj/UTK0318/test3/analysis/cdawe/1_flye/microcitrus_australasica_nanopore.4_fastqc.html .
 ```
+```
 open microcitrus_australasica_nanopore.4_fastqc.html
 ```
 This showed me that the reads are poor, and this explains why I have poor statistics for the flye results.
