@@ -1,1 +1,26 @@
-For this question I need to redo the SV calling from the dogwood labs but use Sniffles this time, instead of CuteSV. The first step is to make a new directory where I will work with Sniffles. 
+This is my github page where I will document the steps that I took to finish question two for the bioinformatics test 3. I am starting out in the directory /lustre/isaac/proj/UTK0318/test3/analysis/cdawe in ISAAC. 
+The very first thing that I want to do is prepare my answer sheet. I want to grab the number of DEL, DUP, INS, INV, TRA, and UNK from the vcf file that we created in class. I will do this by using the following commands from my /lustre/isaac/proj/UTK0318/test3/analysis/cdawe directory.
+```
+cd ../../../dogwood_genome/analysis/cdawe/3_cutesv/
+grep -c "DEL" CherBrave_Run1.gt.vcf
+19915
+grep -c "DUP" CherBrave_Run1.gt.vcf
+391
+grep -c "INS" CherBrave_Run1.gt.vcf
+17678
+grep -c "INV" CherBrave_Run1.gt.vcf
+164
+grep -c "TRA" CherBrave_Run1.gt.vcf
+20464
+grep -c "UNK" CherBrave_Run1.gt.vcf
+0
+```
+Now I can write this in my answer sheet so I can compare when I get my sniffles results. Now I can start the test after going back to the directory I was originall in using the following command:
+```
+cd -
+```
+For this question I need to redo the SV calling from the dogwood labs but use Sniffles this time, instead of CuteSV and record the differences. The first step is to make a new directory where I will work with Sniffles.
+```
+mkdir 3_sniffles
+cd 3_sniffles
+```
