@@ -138,3 +138,9 @@ compleasm \
                 -t 10 \
                 -l embryophyta
 ```
+Now I can take a look at my compleasm files using the following command:
+```
+cd assembly.compleasm
+cat summary.txt
+```
+Then I put my results into the answer sheet. Now I am finished with question 1.
