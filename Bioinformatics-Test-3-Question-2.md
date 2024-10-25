@@ -169,3 +169,10 @@ sniffles \
 --threads 10
 ```
 I am not sure what flags to use here and I will ask about this in class and redo with the correct flags if need be. 
+The next step is using survivor to get the stats of the vcf file. I did this to get the stats from the cuteSV from when I did this in class. I used the following commands:
+```
+conda activate survivor
+SURVIVOR stats CherBrave_Run1.gt.vcf -1 -1 -1 CherBrave_Run1.gt.vcf.stats
+cat CherBrave_Run1.gt.vcf.stats
+```
+Now I can fill out my answer sheet and compare the results. 
