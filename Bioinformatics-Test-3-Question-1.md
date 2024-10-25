@@ -37,7 +37,7 @@ nano flye.sh
 #SBATCH -o "stdout.%j.%N"     # standard output
 #SBATCH -e "stderr.%j.%N"     # optional, prints our standard error
 flye --nano-raw microcitrus_australasica_nanopore.4.fastq \
-     -g 400m \
+     -g 340m \
      -o /lustre/isaac/proj/UTK0318/test3/analysis/cdawe/1_flye \
      -t 48
 
@@ -53,3 +53,18 @@ Now I can submit my script using the following command:
 ```
 sbatch flye.sh
 ```
+While this is running, I can find the number of reads in my sample using the following command:
+```
+grep -c "^@" microcitrus_australasica_nanopore.4.fastq
+```
+Now I will fill in the first part of my results on my answer sheet.
+Now that I have my results back, I can use BBmap to get the stats of my assembly so I can fill out the answer sheet with the statistics of my assembly. I first need to activate my BBmap environment that I used for class. To do this I must deactivate anaconda, switch to miniforge and reactivate bbmap. I used the following commands:
+```
+conda deactivate
+/nfs/home/cdawe/miniforge3/bin/activate
+conda activate bbmap
+```
+Now I can run BBmap on my assembly.fasta file. I used the following command:
+```
+stats.sh in=assembly.fasta > assembly.fasta.stats
+``
