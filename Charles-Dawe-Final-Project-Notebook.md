@@ -25,6 +25,7 @@ nano dlongihifiadapterfilt.sh
 #SBATCH --job-name="Dlongi_Hifi_adapterfilt"
 #SBATCH --partition=short
 #SBATCH --qos=short
+#SBATCH -A ISAAC-UTK0318
 #SBATCH -N 1
 #SBATCH -c 20 
 #SBATCH -t 3:00:00
@@ -34,12 +35,77 @@ nano dlongihifiadapterfilt.sh
 #SBATCH -e "stderr.%j.%N"
 module load bamtools/2.5.1
 module load blast-plus/2.12.0
-export PATH=$PATH:/lustre/isaac/proj/UTK0318/final_project/analysis/cdawe/1_hifiadapterfilt/HiFiAdapterFilt
-export PATH=$PATH:/lustre/isaac/proj/UTK0318/final_project/analysis/cdawe/1_hifiadapterfiltHiFiAdapterFilt/DB 
+export PATH=$PATH:/lustre/isaac/proj/UTK0318/final_project/analysis/cdawe/1_hifiadapterfilt/HiFiAdapterFilt/DB
 sh /lustre/isaac/proj/UTK0318/final_project/analysis/cdawe/1_hifiadapterfilt/HiFiAdapterFilt/hifiadapterfilt.sh \
 	 -l 44 \
 	 -m 97 \
 	 -t 40 \
 	 -o /lustre/isaac/proj/UTK0318/final_project/analysis/cdawe/1_hifiadapterfilt
 ```
+I realized this after running the first time, but to get the blastout file to have content, you must put an export path command to tell the program where to find the blast DB directory. I figured this out from the standard error. 
 
+Now that I am done with my HifiAdapterFilt, I want to check the quality difference that the program made. I will use fastqc to see the difference. 
+First I need to check the quality of my input reads. They are in bam format so I must switch them over to fastq using samtools. I used the following script:
+```
+nano dlongirawdatafastqc.sh
+#!/bin/bash
+#SBATCH --job-name="rawdatafastqc"
+#SBATCH --partition=short
+#SBATCH --qos=short
+#SBATCH -A ISAAC-UTK0318
+#SBATCH -N 1
+#SBATCH -c 4 
+#SBATCH -t 3:00:00
+#SBATCH --mail-user=cdawe@vols.utk.edu
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH -o "stdout.%j.%N"
+#SBATCH -e "stderr.%j.%N"
+module load samtools
+module load fastqc
+samtools fastq -@ 4 ../1_hifiadapterfilt/m84125_240217_061437_s4.hifi_reads.bc2005.bam | fastqc stdin 
+```
+Now I can work on running my next script which will be the fastqc on the trimmed file so that I can compare the two and see the difference. I used the following script:
+```
+nano dlongirtrimmeddatafastqc.sh
+#!/bin/bash
+#SBATCH --job-name="rawdatafastqc"
+#SBATCH --partition=short
+#SBATCH --qos=short
+#SBATCH -A ISAAC-UTK0318
+#SBATCH -N 1
+#SBATCH -c 4 
+#SBATCH -t 3:00:00
+#SBATCH --mail-user=cdawe@vols.utk.edu
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH -o "stdout.%j.%N"
+#SBATCH -e "stderr.%j.%N"
+module load fastqc
+
+Now that I have used HiFiAdapterFilt to trim my long read file and checked for quality using fastqc, I can start using hifiasm-meta to assemble my contigs from the reads. I will now make a new directory and download hifiasm-meta. I used the following commands:
+```
+cd ..
+mkdir 3_hifiasm_meta
+cd 3_hifiasm_meta
+```
+```
+git clone https://github.com/xfengnefx/hifiasm-meta.git
+```
+Now that I am in the right directory and have my program downloaded, I can make a script that will assemble my long reads into a contig. 
+```
+#!/bin/bash
+#SBATCH --job-name="Dlongi_Hifi_asmmeta"
+#SBATCH --account=ISAAC-UTK0318
+#SBATCH --partition=long-bigmem
+#SBATCH --qos=long-bigmem
+#SBATCH --mem=1900G
+#SBATCH -N 1      
+#SBATCH -n 48          
+#SBATCH -t 168:00:00
+#SBATCH --mail-user=cdawe@vols.utk.edu
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH -o "stdout.%j.%N"   
+#SBATCH -e "stderr.%j.%N"
+module load zlib/1.2.11-gcc
+hifiasm_meta -o SVG_HiFi_reads \
+ -t 40 \
+/lustre/isaac/proj/UTK0318/final_project/analysis/cdawe/1_hifiadapterfilt/
