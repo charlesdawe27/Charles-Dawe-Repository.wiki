@@ -66,9 +66,9 @@ samtools fastq -@ 4 ../1_hifiadapterfilt/m84125_240217_061437_s4.hifi_reads.bc20
 ```
 Now I can work on running my next script which will be the fastqc on the trimmed file so that I can compare the two and see the difference. I used the following script:
 ```
-nano dlongirtrimmeddatafastqc.sh
+nano dlongitrimmeddatafastqc.sh
 #!/bin/bash
-#SBATCH --job-name="rawdatafastqc"
+#SBATCH --job-name="trimmeddatafastqc"
 #SBATCH --partition=short
 #SBATCH --qos=short
 #SBATCH -A ISAAC-UTK0318
@@ -80,7 +80,8 @@ nano dlongirtrimmeddatafastqc.sh
 #SBATCH -o "stdout.%j.%N"
 #SBATCH -e "stderr.%j.%N"
 module load fastqc
-
+fastqc ../1_hifiadapterfilt/m84125_240217_061437_s4.hifi_reads.bc2005.filt.fastq.gz
+```
 Now that I have used HiFiAdapterFilt to trim my long read file and checked for quality using fastqc, I can start using hifiasm-meta to assemble my contigs from the reads. I will now make a new directory and download hifiasm-meta. I used the following commands:
 ```
 cd ..
@@ -89,9 +90,11 @@ cd 3_hifiasm_meta
 ```
 ```
 git clone https://github.com/xfengnefx/hifiasm-meta.git
+cd hifiasm-meta && make
 ```
 Now that I am in the right directory and have my program downloaded, I can make a script that will assemble my long reads into a contig. 
 ```
+nano dlongihifiasmmeta.sh
 #!/bin/bash
 #SBATCH --job-name="Dlongi_Hifi_asmmeta"
 #SBATCH --account=ISAAC-UTK0318
@@ -99,13 +102,16 @@ Now that I am in the right directory and have my program downloaded, I can make 
 #SBATCH --qos=long-bigmem
 #SBATCH --mem=1900G
 #SBATCH -N 1      
-#SBATCH -n 48          
-#SBATCH -t 168:00:00
+#SBATCH -c 48          
+#SBATCH -t 144:00:00
 #SBATCH --mail-user=cdawe@vols.utk.edu
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH -o "stdout.%j.%N"   
 #SBATCH -e "stderr.%j.%N"
 module load zlib/1.2.11-gcc
+export PATH=$PATH:/lustre/isaac/proj/UTK0318/final_project/analysis/cdawe/3_hifiasm_meta/hifiasm-meta
 hifiasm_meta -o SVG_HiFi_reads \
  -t 40 \
-/lustre/isaac/proj/UTK0318/final_project/analysis/cdawe/1_hifiadapterfilt/
+/lustre/isaac/proj/UTK0318/final_project/analysis/cdawe/1_hifiadapterfilt/m84125_240217_061437_s4.hifi_reads.bc2005.filt.fastq.gz
+```
+Notes about this script: I ran this on the short partition first to make sure it would work. This is because this script took a long time (>1day) and sat in a queue for a long time because the partition used (long-bigmem) usually has a long queue because all of the jobs running have memory over 1000G and probably will take longer than 1 day. I wanted to make sure that my script would run so I didn't have it fail after sitting in the queue for multiple days. The use of this partition was recommended by Ryan Kuster after multiple failed attempts previously with other partitions. the module zlib must be used with with hifiasm-meta because my input is a compressed file. The export PATH is used the same way as in hifiadapterfilt so that the program executable can be found by the ISAAC computers.
