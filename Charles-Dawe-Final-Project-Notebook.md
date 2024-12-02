@@ -92,7 +92,7 @@ cd 3_hifiasm_meta
 git clone https://github.com/xfengnefx/hifiasm-meta.git
 cd hifiasm-meta && make
 ```
-Now that I am in the right directory and have my program downloaded, I can make a script that will assemble my long reads into a contig. 
+Now that I am in the right directory and have my program downloaded, I can make a script that will assemble my long reads into contigs. 
 ```
 nano dlongihifiasmmeta.sh
 #!/bin/bash
@@ -115,3 +115,94 @@ hifiasm_meta -o SVG_HiFi_reads \
 /lustre/isaac/proj/UTK0318/final_project/analysis/cdawe/1_hifiadapterfilt/m84125_240217_061437_s4.hifi_reads.bc2005.filt.fastq.gz
 ```
 Notes about this script: I ran this on the short partition first to make sure it would work. This is because this script took a long time (>1day) and sat in a queue for a long time because the partition used (long-bigmem) usually has a long queue because all of the jobs running have memory over 1000G and probably will take longer than 1 day. I wanted to make sure that my script would run so I didn't have it fail after sitting in the queue for multiple days. The use of this partition was recommended by Ryan Kuster after multiple failed attempts previously with other partitions. The module zlib must be used with with hifiasm-meta because my input is a compressed file. The export PATH is used the same way as in hifiadapterfilt so that the program executable can be found by the ISAAC computers.
+
+My script has now working and I can start my analysis of the contigs. The first step is to run a Diamond BLAST against a local database that I called FVall. This is a database with all of the known parasitoid wasp filamentous virus proteins. To do this I will first make a new directory where I will keep the database called 4_FVall. I used the following commands:
+```
+cd ..
+mkdir 4_FVall
+cd 4_FVall
+```
+Now I will download all of the proteins into this database from NCBI. To do this, I looked up all of the parasitoid filamentous viruses that are known (CcFV1, CcFV2, LbFV, EfFV, PoFV, PcFV, LhFV, and DmFV) in the ncbi search bar, and then I downloaded these proteins to my personal computer so that I can scp them into ISAAC.  I will explain one example. For CcFV2, I typed in the search bar cotesia congregata filamentous virus 2, and then clicked protein, send to, file, fasta, then I renamed the file using the following command:
+```
+mv sequence.fasta CcFV2.fasta
+```
+Once I had all of these downloaded, I scped them into the correct ISAAC directory using the following command from my personal computer:
+```
+scp CcFV1.fasta CcFV2.fasta DmFV.fasta EfFV.fasta LbFV.fasta LhFV.fasta PcFV.fasta PoFV.fasta cdawe@dtn2.isaac.utk.edu://lustre/isaac/proj/UTK0318/final_project/analysis/cdawe/4_FVall
+```
+I then concatenated them all into one file using the following command:
+```
+cat *fasta > AllFV.fasta
+```
+The next step is to download diamond onto my isaac and I will make a new directory for this. I used the following command:
+```
+cd ..
+mkdir 5_diamond
+cd 5_diamond
+```
+I then used conda to download diamond using the following command:
+```
+conda create -n diamond bioconda::diamond
+conda activate diamond
+```
+I now need to make a diamond database out of the FVall database using the following command. (does not need to be in script, very fast)
+```
+cd ../4_FVall
+diamond makedb \
+--in AllFV.fasta \
+--db AllFV_db \
+--taxonmap /lustre/isaac/scratch/cdawe/NrDiamondDB/prot.accession2taxid \
+--taxonnodes /lustre/isaac/scratch/cdawe/NrDiamondDB/nodes.dmp \
+--taxonnames /lustre/isaac/scratch/cdawe/NrDiamondDB/names.dmp \
+--threads 20
+```
+A note about this command is the use of the files for taxonomy. These are very useful for seeing the taxonomy information of hits in diamond. I downloaded these previously when working with the nr database from ncbi. 
+
+Now that I have my diamond database, I can now run my script against the database using the hifiasm-meta gfa file as the query. But, first I need to change my gfa file to a fasta file using the program any2fasta. This also does not need to be in a script because it is very fasta. I need to download this program as well using conda. I used the following commands to switch the file over to fasta:
+```
+cd ../3_hifiasm-meta
+conda create -n any2fasta bioconda::any2fasta
+conda activate any2fasta
+any2fasta SVG_HiFi_reads.p_ctg.gfa > SVG_HiFi_reads.p_ctg.fasta
+```
+Now I need to go back to the conda environment with diamond and my directory. I used the following commands:
+```
+conda activate diamond
+cd ../5_diamond
+```
+Now I can make my script which will be used to confirm the existence of the filamentous virus. I used the following script called:
+```
+nano dlfvdiamondfvall.sh
+#!/bin/bash
+#SBATCH --job-name="dlfv_diamond_fvall"
+#SBATCH --account=ISAAC-UTK0318
+#SBATCH --partition=short
+#SBATCH --qos=short
+#SBATCH -N 1
+#SBATCH -n 20
+#SBATCH -t 3:00:00
+#SBATCH --mail-user=cdawe@vols.utk.edu
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH -o "stdout.%j.%N"
+#SBATCH -e "stderr.%j.%N"
+diamond blastx -q ../3_hifiasm_meta/SVG_HiFi_reads.p_ctg.fasta \
+-d ../4_FVall/AllFV_db.dmnd \
+-o dlfvdiamondfvallresults.tsv \
+--ultra-sensitive \
+--header \
+--outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore staxids sscinames
+```
+The results of this script had hits with very high hits to a specific contig indicating that this contig was likely the filamentous virus. To get confirmation, I will check the size of the contig using the following commands found from chatGPT:
+```
+cd ../3_hifiasm_meta
+awk '/^>/ {if (seqlen){print seqlen}; print $0; seqlen=0; next} {seqlen += length($0)} END {print seqlen}' SVG_HiFi_reads.p_ctg.fasta > SVG_HiFi_reads.p_ctg_sizes.fasta
+awk '/^>/ {header=$0; next} $1 >= 130000 && $1 <= 140000 {print header; print $1}' SVG_HiFi_reads.p_ctg_sizes.fasta
+```
+This confirmed that the contig with the hits with high scores (>s197.ctg000223c
+136790) was in fact the correct size of 130-140 kb indicating that it is the virus genome. 
+
+Now I will move on the the final step which is annotating the genome using Prokka. I will make a new directory to do this called 6_prokka. I will now download prokka using conda. I used the following commands:
+```
+
+
+
