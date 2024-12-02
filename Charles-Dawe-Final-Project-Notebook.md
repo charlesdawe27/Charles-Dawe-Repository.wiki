@@ -82,6 +82,12 @@ nano dlongitrimmeddatafastqc.sh
 module load fastqc
 fastqc ../1_hifiadapterfilt/m84125_240217_061437_s4.hifi_reads.bc2005.filt.fastq.gz
 ```
+I had to move this into the 2_fastqc directory because it ended up in the wrong directory using the following command:
+```
+cd ../1 hifiadapterfilt
+mv m84125_240217_061437_s4.hifi_reads.bc2005.filt_fastqc.html ../2_fastqc/
+```
+I checked these results and everything looks fine and the data is high quality so I will move on now. 
 Now that I have used HiFiAdapterFilt to trim my long read file and checked for quality using fastqc, I can start using hifiasm-meta to assemble my contigs from the reads. I will now make a new directory and download hifiasm-meta. I used the following commands:
 ```
 cd ..
