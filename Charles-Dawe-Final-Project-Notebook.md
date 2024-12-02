@@ -253,7 +253,7 @@ diamond blastp -q ../dlongi_viral_contig_protein/DlFV.faa \
 --header \
 --outfmt 6 qseqid sseqid stitle pident length mismatch gapopen qstart qend sstart send evalue bitscore staxids sscinames
 ```
-These results gave me hits to 28/29 core genes, further confirming the result that this contig is indeed a novel filamentous virus genome from the parasitoid wasp species Diachismimorpha logicaudata. 
+These results gave me hits to 28/29 core genes, further confirming the result that this contig is indeed a novel filamentous virus genome from the parasitoid wasp species Diachismimorpha longicaudata. 
 
 That concludes my final project. Thank you!
 
