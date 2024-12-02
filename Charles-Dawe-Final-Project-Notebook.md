@@ -192,7 +192,7 @@ diamond blastx -q ../3_hifiasm_meta/SVG_HiFi_reads.p_ctg.fasta \
 --header \
 --outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore staxids sscinames
 ```
-The results of this script had hits with very high hits to a specific contig indicating that this contig was likely the filamentous virus. To get confirmation, I will check the size of the contig using the following commands found from chatGPT:
+The results of this script had hits with very high hits to a specific contig indicating that this contig was likely the filamentous virus. To get confirmation, I will check the size of the contig using the following awk commands found from chatGPT:
 ```
 cd ../3_hifiasm_meta
 awk '/^>/ {if (seqlen){print seqlen}; print $0; seqlen=0; next} {seqlen += length($0)} END {print seqlen}' SVG_HiFi_reads.p_ctg.fasta > SVG_HiFi_reads.p_ctg_sizes.fasta
@@ -203,6 +203,53 @@ This confirmed that the contig with the hits with high scores (>s197.ctg000223c
 
 Now I will move on the the final step which is annotating the genome using Prokka. I will make a new directory to do this called 6_prokka. I will now download prokka using conda. I used the following commands:
 ```
+cd ..
+mkdir 6_prokka
+cd 6_prokka
+conda create -n prokka bioconda::prokka
+conda activate prokka
+```
+Before I can use prokka, I need to extract the contig out of the hifiasm-meta file. I used the following awk command to do this from ChatGPT: 
+```
+ln -s ../3_hifiasm_meta/SVG_HiFi_reads.p_ctg.fasta
+awk '/^>s197\.ctg000223c/{flag=1; print; next} flag && /^>/{flag=0} flag' SVG_HiFi_reads.p_ctg.fasta > s197.ctg000223c.fasta
+```
+Now that prokka is downloaded, I can run the command to annotate the genome. A note here is that I do not need to use prokka in a script because it is extremely fast, and that I need to use the protein flag with the FVall database to annotate the genome with fv proteins. I used the following prokka command:
+```
+prokka --outdir dlongi_viral_contig_protein --prefix DlFV --kingdom Viruses --proteins ../4_FVall/AllFV.fasta --locustag DlFV --cpus 4 s197.ctg000223c.fasta
+```
+From looking at my results, I got hits to 20 of the 29 core genes found in all parasitoid filamentous viruses. This is a very good result.
+For the final step of my project I want to do a diamond blastp using these proteins that were just found by prokka to confirm if there are any other core genes that were found by prokka but not identified. I made a new directory to do this inside of the prokka directory called diamond. I used the following commands:
+```
+mkdir diamond
+cd diamond
+conda activate diamond
+```
+I then used the following script called:
+```
+nano dlfvdiamondfvall2.sh
+#!/bin/bash
+#SBATCH --job-name="dlfv_diamond_fvall"
+#SBATCH --account=ISAAC-UTK0318
+#SBATCH --partition=short
+#SBATCH --qos=short
+#SBATCH -N 1
+#SBATCH -n 20
+#SBATCH -t 3:00:00
+#SBATCH --mail-user=cdawe@vols.utk.edu
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH -o "stdout.%j.%N"
+#SBATCH -e "stderr.%j.%N"
+diamond blastp -q ../dlongi_viral_contig_protein/DlFV.faa \
+-d ../../4_FVall/AllFV_db.dmnd \
+-o dlfvdiamondfvallresults.tsv \
+--ultra-sensitive \
+--header \
+--outfmt 6 qseqid sseqid stitle pident length mismatch gapopen qstart qend sstart send evalue bitscore staxids sscinames
+```
+These results gave me hits to 28/29 core genes, further confirming the result that this contig is indeed a novel filamentous virus genome from the parasitoid wasp species Diachismimorpha logicaudata. 
+
+That concludes my final project. Thank you!
 
 
 
